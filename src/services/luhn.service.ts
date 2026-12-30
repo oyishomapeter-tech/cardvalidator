@@ -9,7 +9,7 @@
  * @returns boolean - true if card number is valid, false otherwise
  *
  * Algorithm Steps:
- * 1. Clean the input (remove spaces and non-digit characters)
+ * 1. Reject unexpected characters, then remove spaces and dashes
  * 2. Check if length is valid (13-19 digits)
  * 3. Convert to array of digits
  * 4. Process digits from RIGHT to LEFT:
@@ -19,13 +19,21 @@
  * 6. Valid if sum is divisible by 10
  */
 export function validateCardNumber(cardNumber: string): boolean {
-  // Remove all whitespace and non-digit characters for consistency
-  // This handles formatted cards like "4532-0151-1283-0366"
-  const cleanedNumber = cardNumber.replace(/\s+/g, '').replace(/\D/g, '');
+  // Only digits, whitespace and dashes are accepted. Anything else is rejected
+  // rather than silently stripped.
+  if (!/^[\d\s-]+$/.test(cardNumber)) {
+    return false;
+  }
+  const cleanedNumber = cardNumber.replace(/\D/g, '');
 
   // Validate length: standard credit cards have 13-19 digits
   // Visa: 16, Mastercard: 16, American Express: 15, Discover: 16
   if (cleanedNumber.length < 13 || cleanedNumber.length > 19) {
+    return false;
+  }
+
+  // A single repeated digit (e.g. all zeros) can pass the checksum but is not a real card
+  if (/^(\d)\1+$/.test(cleanedNumber)) {
     return false;
   }
 

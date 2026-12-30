@@ -8,8 +8,8 @@ describe('validateCardNumber - Luhn Algorithm', () => {
       expect(validateCardNumber('4532015112830366')).toBe(true);
     });
 
-    it('should validate Mastercard format (5425233010103442)', () => {
-      expect(validateCardNumber('5425233010103442')).toBe(true);
+    it('should validate Mastercard format (5425233430109903)', () => {
+      expect(validateCardNumber('5425233430109903')).toBe(true);
     });
 
     it('should validate American Express 15-digit (374245455400126)', () => {
@@ -33,12 +33,12 @@ describe('validateCardNumber - Luhn Algorithm', () => {
     });
 
     it('should validate 13-digit card (minimum length)', () => {
-      // 79927398713 is a valid 11-digit number, adding 48 to make 13
-      expect(validateCardNumber('7992739871348')).toBe(true);
+      // 13 digits with a correct check digit
+      expect(validateCardNumber('7992739871359')).toBe(true);
     });
 
     it('should validate 19-digit card (maximum length)', () => {
-      expect(validateCardNumber('6011111111111117411')).toBe(true);
+      expect(validateCardNumber('6011111111111117414')).toBe(true);
     });
   });
 
@@ -107,18 +107,15 @@ describe('validateCardNumber - Luhn Algorithm', () => {
       expect(validateCardNumber(cardAsString)).toBe(true);
     });
 
-    it('should handle card with mixed letters and remove them', () => {
-      // "4532a0151b1283c0366" removes letters, becomes "4532015112830366"
-      expect(validateCardNumber('4532a0151b1283c0366')).toBe(true);
+    it('should reject letters instead of stripping them', () => {
+      expect(validateCardNumber('4532a0151b1283c0366')).toBe(false);
     });
   });
 
   describe('Luhn algorithm logic verification', () => {
-    it('should correctly process digits from right to left', () => {
-      // Testing the specific doubling pattern from right to left
-      // 79927398713: positions from right are 0,1,2,3,4,5,6,7,8,9,10
-      // We double at positions 1,3,5,7,9 (odd positions from right)
-      expect(validateCardNumber('79927398713')).toBe(true);
+    it('should double every second digit from the right', () => {
+      // Odd length, so doubling from the left would give the wrong answer
+      expect(validateCardNumber('7992739871359')).toBe(true);
     });
 
     it('should correctly subtract 9 from doubled digits > 9', () => {
