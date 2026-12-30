@@ -12,8 +12,7 @@ A simple Node.js API that validates credit card numbers using the Luhn algorithm
 
 ## Folder Structure
 
-- `src/index.ts` — Server entrypoint
-- `src/app.ts` — Express app, rate limiting and error handling
+- `src/index.ts` — Express application entrypoint
 - `src/controllers/card.controller.ts` — Route handler for validation results
 - `src/middleware/validateCardInput.ts` — Input validation middleware
 - `src/services/luhn.service.ts` — Luhn algorithm implementation
@@ -21,7 +20,7 @@ A simple Node.js API that validates credit card numbers using the Luhn algorithm
 
 ## Requirements
 
-- Node.js 20.19+
+- Node.js 18+ (recommended)
 - npm
 
 ## Setup
@@ -35,8 +34,7 @@ npm install
 - `npm run build` — Compile TypeScript into `dist`
 - `npm start` — Build and run the app
 - `npm run dev` — Rebuild on file changes and restart the server
-- `npm test` — Run the tests once
-- `npm run test:watch` — Run tests in watch mode
+- `npm test` — Run Vitest tests
 
 ## Running the API
 
@@ -71,7 +69,7 @@ Validates a card number and returns whether it is valid.
 ```json
 {
   "valid": true,
-  "cardNumber": "************0366"
+  "cardNumber": "****0366"
 }
 ```
 
@@ -97,20 +95,6 @@ The repository includes tests for:
 - Luhn algorithm correctness
 - Input validation rules
 - Edge cases and formatting
-
-## Security decisions
-
-- **Masked responses:** only the last four digits are returned.
-- **Strict input:** unexpected characters are rejected, not stripped.
-- **Small request bodies:** JSON is limited to 1 KB.
-- **Rate limiting:** 100 requests per 15 minutes per IP, to slow automated card testing. Counts are held in memory, so a multi-instance or proxied deployment needs extra configuration.
-- **Quiet errors:** clients never receive stack traces, and request bodies are not logged.
-
-A passing Luhn check does not mean a card exists or can be charged. This is a learning project and has not been assessed for PCI DSS. Do not send it real card numbers.
-
-## License
-
-[MIT](LICENSE)
 
 ## Notes
 
